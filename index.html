@@ -16,17 +16,19 @@ body{
 
 /* ---------- slip container ---------- */
 .slip{
-  width:300px;           /* narrow receipt style */
+  width:300px;
   margin:auto;
   background:#fff;
   padding:14px 12px 18px;
   box-sizing:border-box;
+  box-shadow:0 2px 10px rgba(0,0,0,0.08);
+  border-radius:6px;
 }
 
 /* ---------- text helpers ---------- */
 .center{text-align:center;}
 .bold{font-weight:700;}
-.small{font-size:12px;}
+.small{font-size:12px;color:#333;}
 .normal{font-size:16px;}
 .lg{font-size:16px;}
 .xl{font-size:18px;}
@@ -44,6 +46,12 @@ input{
   padding:6px 0;
   outline:none;
   box-sizing:border-box;
+  background:transparent;
+  font-family:inherit;
+}
+input:focus{
+  border-bottom:1px solid #000;
+  background:#fafafa;
 }
 
 /* ---------- rows ---------- */
@@ -52,6 +60,29 @@ input{
   justify-content:space-between;
   font-size:16px;
   margin:4px 0;
+}
+
+/* ---------- optional field ---------- */
+.optional-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:8px;
+}
+.optional-wrap label{
+  font-size:12px;
+  color:#555;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+.optional-wrap input[type="checkbox"]{
+  width:auto;
+  border:none;
+  accent-color:#000;
+}
+#washCostRow{
+  display:none;
 }
 
 /* ---------- totals ---------- */
@@ -71,13 +102,18 @@ input{
   padding:10px;
   cursor:pointer;
   font-size:14px;
+  border-radius:4px;
+}
+.print-btn:hover{
+  background:#222;
 }
 
 /* ---------- print adjustments ---------- */
 @media print{
   body{background:#fff;padding:0;}
   .print-btn{display:none;}
-  .slip{width:100%;padding:0;margin:0;}
+  .slip{width:100%;padding:0;margin:0;box-shadow:none;}
+  .optional-wrap{display:none;}
 }
 </style>
 </head>
@@ -88,11 +124,11 @@ input{
 
   <!-- supplier name -->
   <div class="center bold lg" style="margin-bottom:7.5px;">
-    <input placeholder="Supplier Name" style="text-align:center;font-size:16px;font-weight:700;">
+    <input id="supplier" placeholder="Supplier Name" style="text-align:center;font-size:16px;font-weight:700;" tabindex="1">
   </div>
 
   <!-- default note -->
-  <div class="center small"<br>
+  <div class="center small">
     <strong>HAQ’S WAREHOUSE</strong>
   </div>
 
@@ -101,18 +137,18 @@ input{
   <!-- date -->
   <div class="row small">
     <span>Date</span>
-    <input type="date" style="border:none;font-size:12px;text-align:right;">
+    <input id="date" type="date" style="border:none;font-size:12px;text-align:right;" tabindex="2">
   </div>
 
   <div class="line"></div>
 
   <!-- price -->
   <label class="small">Price (Rs)</label>
-  <input type="number" id="price" placeholder="0.00" oninput="calc()">
+  <input id="price" type="number" placeholder="0.00" inputmode="decimal" tabindex="3">
 
   <!-- qty -->
   <label class="small" style="margin-top:6px;">Quantity</label>
-  <input type="number" id="qty" placeholder="0" oninput="calc()">
+  <input id="qty" type="number" placeholder="0" inputmode="decimal" tabindex="4">
 
   <div class="line"></div>
 
@@ -120,6 +156,15 @@ input{
   <div class="row normal">
     <span>Price × Qty</span>
     <span>Rs <span id="subtotal">0.00</span></span>
+  </div>
+
+  <!-- optional bottle wash cost -->
+  <div class="optional-wrap">
+    <label><input type="checkbox" id="washToggle" tabindex="5"> Add Bottle Wash Cost</label>
+  </div>
+  <div id="washCostRow">
+    <label class="small" style="margin-top:6px;">Bottle Wash Cost (Rs)</label>
+    <input id="washCost" type="number" placeholder="0.00" inputmode="decimal" tabindex="6">
   </div>
 
   <div class="line"></div>
@@ -133,30 +178,101 @@ input{
   <div class="line"></div>
 
   <!-- SIGN -->
-<div class="row small" style="margin-top:35px;">
-  <div style="width:45%;">
-    Checked By
-    <div style="border-top:1px solid #000;margin-top:45px;"></div>
+  <div class="row small" style="margin-top:35px;">
+    <div style="width:45%;">
+      Checked By
+      <div style="border-top:1px solid #000;margin-top:45px;"></div>
+    </div>
+    <div style="width:45%; text-align:right;">
+      Received By
+      <div style="border-top:1px solid #000;margin-top:45px;"></div>
+    </div>
   </div>
-  <div style="width:45%; text-align:right;">
-    Received By
-    <div style="border-top:1px solid #000;margin-top:45px;"></div>
-  </div>
-</div>
 
   <!-- print -->
-  <button class="print-btn" onclick="window.print()">🖨 Print Slip</button>
+  <button class="print-btn" onclick="window.print()" tabindex="7">🖨 Print Slip</button>
 
 </div>
 
 <script>
+// ---------- auto today's date ----------
+const dateInput = document.getElementById('date');
+const today = new Date();
+const yyyy = today.getFullYear();
+const mm = String(today.getMonth() + 1).padStart(2, '0');
+const dd = String(today.getDate()).padStart(2, '0');
+dateInput.value = `${yyyy}-${mm}-${dd}`;
+
+// ---------- calc totals ----------
+const priceEl = document.getElementById('price');
+const qtyEl = document.getElementById('qty');
+const washToggle = document.getElementById('washToggle');
+const washCostRow = document.getElementById('washCostRow');
+const washCostEl = document.getElementById('washCost');
+const subtotalEl = document.getElementById('subtotal');
+const totalEl = document.getElementById('total');
+
 function calc(){
-  let p = parseFloat(price.value) || 0;
-  let q = parseFloat(qty.value) || 0;
-  let t = p * q;
-  subtotal.innerText = t.toFixed(2);
-  total.innerText = t.toFixed(2);
+  let p = parseFloat(priceEl.value) || 0;
+  let q = parseFloat(qtyEl.value) || 0;
+  let sub = p * q;
+  let wash = washToggle.checked ? (parseFloat(washCostEl.value) || 0) : 0;
+  let t = sub + wash;
+  subtotalEl.innerText = sub.toFixed(2);
+  totalEl.innerText = t.toFixed(2);
 }
+
+[priceEl, qtyEl, washCostEl].forEach(el => el.addEventListener('input', calc));
+
+washToggle.addEventListener('change', () => {
+  washCostRow.style.display = washToggle.checked ? 'block' : 'none';
+  if(!washToggle.checked){ washCostEl.value = ''; }
+  calc();
+});
+
+// ---------- keyboard navigation ----------
+// Enter / ArrowDown -> next field, ArrowUp -> previous field
+function getFocusable(){
+  return Array.from(document.querySelectorAll('[tabindex]'))
+    .filter(el => {
+      // skip hidden wash cost field if toggle is off
+      if(el.id === 'washCost' && !washToggle.checked) return false;
+      return el.offsetParent !== null || el.tagName === 'INPUT';
+    })
+    .sort((a,b) => parseInt(a.tabIndex) - parseInt(b.tabIndex));
+}
+
+document.addEventListener('keydown', (e) => {
+  const target = e.target;
+  if(target.tagName !== 'INPUT' && target.tagName !== 'BUTTON') return;
+
+  const focusable = getFocusable();
+  const currentIndex = focusable.indexOf(target);
+  if(currentIndex === -1) return;
+
+  if(e.key === 'Enter' || e.key === 'ArrowDown'){
+    e.preventDefault();
+    const next = focusable[currentIndex + 1];
+    if(next){
+      next.focus();
+      if(next.type === 'checkbox'){ /* leave as is */ }
+      else if(next.select) next.select();
+    }
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    const prev = focusable[currentIndex - 1];
+    if(prev){
+      prev.focus();
+      if(prev.select) prev.select();
+    }
+  } else if(e.key === ' ' && target.type === 'checkbox'){
+    // let default checkbox toggle behavior work, then recalc
+    setTimeout(calc, 0);
+  }
+});
+
+// initial calc
+calc();
 </script>
 
 </body>
