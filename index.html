@@ -3,277 +3,376 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Warehouse Slip</title>
-
+<title>HAQ’S Warehouse Slip</title>
 <style>
-/* ---------- basic body ---------- */
-body{
-  margin:0;
-  padding:8px;
-  background:#f2f2f2;
-  font-family:Arial, Helvetica, sans-serif;
-}
-
-/* ---------- slip container ---------- */
-.slip{
-  width:300px;
-  margin:auto;
-  background:#fff;
-  padding:14px 12px 18px;
-  box-sizing:border-box;
-  box-shadow:0 2px 10px rgba(0,0,0,0.08);
-  border-radius:6px;
-}
-
-/* ---------- text helpers ---------- */
-.center{text-align:center;}
-.bold{font-weight:700;}
-.small{font-size:12px;color:#333;}
-.normal{font-size:16px;}
-.lg{font-size:16px;}
-.xl{font-size:18px;}
-.line{
-  border-top:1px dashed #000;
-  margin:8px 0;
-}
-
-/* ---------- input styles ---------- */
-input{
-  width:100%;
-  border:none;
-  border-bottom:1px dashed #000;
-  font-size:16px;
-  padding:6px 0;
-  outline:none;
-  box-sizing:border-box;
-  background:transparent;
-  font-family:inherit;
-}
-input:focus{
-  border-bottom:1px solid #000;
-  background:#fafafa;
-}
-
-/* ---------- rows ---------- */
-.row{
-  display:flex;
-  justify-content:space-between;
-  font-size:16px;
-  margin:4px 0;
-}
-
-/* ---------- optional field ---------- */
-.optional-wrap{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:8px;
-}
-.optional-wrap label{
-  font-size:12px;
-  color:#555;
-  display:flex;
-  align-items:center;
-  gap:5px;
-}
-.optional-wrap input[type="checkbox"]{
-  width:auto;
-  border:none;
-  accent-color:#000;
-}
-#washCostRow{
-  display:none;
-}
-
-/* ---------- totals ---------- */
-.total{
-  font-size:18px;
-  font-weight:700;
-  margin-top:4px;
-}
-
-/* ---------- print button ---------- */
-.print-btn{
-  margin-top:12px;
-  width:100%;
-  background:#000;
-  color:#fff;
-  border:none;
-  padding:10px;
-  cursor:pointer;
-  font-size:14px;
-  border-radius:4px;
-}
-.print-btn:hover{
-  background:#222;
-}
-
-/* ---------- print adjustments ---------- */
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#eceff1;font-family:Arial,Helvetica,sans-serif;color:#000}
+button{font-family:inherit;cursor:pointer}
+.bar{width:320px;margin:0 auto 8px;display:flex;gap:6px}
+.btn{flex:1;padding:8px 10px;border:1px solid #444;background:#fff;border-radius:4px;font-size:13px}
+.btn:hover{background:#f0f0f0}
+.btn.on{background:#000;color:#fff;border-color:#000}
+.btn.red{color:#b00020;border-color:#b00020}
+.warn{display:none;width:320px;margin:0 auto 8px;padding:8px;background:#fdecea;color:#b00020;font-size:12px;border-radius:4px}
+.slip{width:320px;margin:auto;background:#fff;padding:14px 14px 16px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.c{text-align:center}.b{font-weight:700}.s{font-size:12px;color:#333}
+.ln{border-top:1px dashed #000;margin:8px 0}
+.rw{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin:4px 0}
+.tt{font-size:18px;font-weight:700}
+input{width:100%;border:none;border-bottom:1px dashed #000;font-size:16px;padding:6px 0;outline:none;background:transparent;font-family:inherit}
+input:focus{border-bottom:1px solid #000;background:#fafafa}
+input[type=checkbox]{width:auto;margin-right:6px}
+.sup{text-align:center;font-weight:700}
+.dt{width:auto;font-size:13px;text-align:right;border:none}
+.ck{display:block;font-size:13px;margin-top:8px}
+.bl{margin-top:2px;color:#b00020}.bl.ok{color:#1b5e20}
+.sg{display:flex;justify-content:space-between;margin-top:42px;font-size:12px}
+.sg div{width:45%;border-top:1px solid #000;padding-top:4px}
+.pb{margin-top:14px;width:100%;background:#000;color:#fff;border:none;padding:11px;font-size:14px;font-weight:700;border-radius:4px}
+.pb:hover,.pb:focus{background:#222;outline:2px solid #888}
+.md{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;z-index:9;padding:10px}
+.box{background:#fff;border-radius:8px;width:100%;max-width:900px;max-height:94vh;display:flex;flex-direction:column}
+.box.sm{max-width:360px}
+.hd,.tl,.ft{padding:10px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hd{justify-content:space-between;border-bottom:1px solid #ddd}
+.x{border:none;background:none;font-size:18px}
+.tl input{flex:1;min-width:160px;border:1px solid #999;border-radius:4px;padding:7px;font-size:13px}
+.tl .btn{flex:none}
+.ft{border-top:1px solid #ddd;justify-content:space-between}
+.ft .g{display:flex;gap:6px;flex-wrap:wrap}.ft .btn{flex:none;padding:7px 10px}
+.tw{overflow:auto;flex:1;padding:0 14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:#f3f3f3;text-align:left;padding:8px 6px;border-bottom:2px solid #000}
+td{padding:7px 6px;border-bottom:1px solid #e3e3e3}
+td.r,th.r{text-align:right}
+tr:hover td{background:#fafafa}
+.mini{padding:4px 8px;font-size:12px;border:1px solid #444;background:#fff;border-radius:3px;margin-right:3px}
+.mini.red{color:#b00020;border-color:#b00020}
+.empty{padding:30px;text-align:center;color:#777}
+.rc{padding:16px;font-size:16px}
+.rc .rw{font-size:15px}
+#pa{display:none}
 @media print{
-  body{background:#fff;padding:0;}
-  .print-btn{display:none;}
-  .slip{width:100%;padding:0;margin:0;box-shadow:none;}
-  .optional-wrap{display:none;}
+ body{background:#fff;padding:0}
+ body>*:not(#pa){display:none!important}
+ #pa{display:block}
+ .rc{max-width:300px;margin:0 auto;padding:0}
+ @page{margin:4mm}
 }
 </style>
 </head>
-
 <body>
 
+<div class="bar">
+  <button class="btn" onclick="newBill()">+ New Bill</button>
+  <button class="btn" onclick="openHist()">History</button>
+</div>
+<div id="warn" class="warn">Browser storage band hai, bills save nahi honge. Normal (non-private) window mein file kholein.</div>
+
 <div class="slip">
+  <div class="c b"><input id="sup" class="sup" data-nav placeholder="Supplier Name" autocomplete="off"></div>
+  <div class="c s"><b>HAQ’S WAREHOUSE</b></div>
+  <div id="billLbl" class="c s bl"></div>
+  <div class="ln"></div>
 
-  <!-- supplier name -->
-  <div class="center bold lg" style="margin-bottom:7.5px;">
-    <input id="supplier" placeholder="Supplier Name" style="text-align:center;font-size:16px;font-weight:700;" tabindex="1">
+  <div class="rw s"><span>Date</span><input id="dt" class="dt" type="date" data-nav></div>
+  <div class="ln"></div>
+
+  <label class="s">Price (Rs)</label>
+  <input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="0.00" data-nav oninput="calc()">
+  <label class="s" style="display:block;margin-top:6px">Quantity</label>
+  <input id="qty" type="number" step="any" min="0" inputmode="decimal" placeholder="0" data-nav oninput="calc()">
+  <div class="ln"></div>
+
+  <div class="rw"><span>Price × Qty</span><span>Rs <span id="sub">0.00</span></span></div>
+  <label class="ck"><input type="checkbox" id="washOn" data-nav onchange="toggleWash()">Add Bottle Wash Cost</label>
+  <div id="washRow" style="display:none">
+    <label class="s">Bottle Wash Cost (Rs)</label>
+    <input id="wash" type="number" step="any" min="0" inputmode="decimal" placeholder="0.00" data-nav oninput="calc()">
   </div>
+  <div class="ln"></div>
 
-  <!-- default note -->
-  <div class="center small">
-    <strong>HAQ’S WAREHOUSE</strong>
-  </div>
+  <div class="rw tt"><span>TOTAL</span><span>Rs <span id="tot">0.00</span></span></div>
+  <div class="ln"></div>
 
-  <div class="line"></div>
-
-  <!-- date -->
-  <div class="row small">
-    <span>Date</span>
-    <input id="date" type="date" style="border:none;font-size:12px;text-align:right;" tabindex="2">
-  </div>
-
-  <div class="line"></div>
-
-  <!-- price -->
-  <label class="small">Price (Rs)</label>
-  <input id="price" type="number" placeholder="0.00" inputmode="decimal" tabindex="3">
-
-  <!-- qty -->
-  <label class="small" style="margin-top:6px;">Quantity</label>
-  <input id="qty" type="number" placeholder="0" inputmode="decimal" tabindex="4">
-
-  <div class="line"></div>
-
-  <!-- subtotal -->
-  <div class="row normal">
-    <span>Price × Qty</span>
-    <span>Rs <span id="subtotal">0.00</span></span>
-  </div>
-
-  <!-- optional bottle wash cost -->
-  <div class="optional-wrap">
-    <label><input type="checkbox" id="washToggle" tabindex="5"> Add Bottle Wash Cost</label>
-  </div>
-  <div id="washCostRow">
-    <label class="small" style="margin-top:6px;">Bottle Wash Cost (Rs)</label>
-    <input id="washCost" type="number" placeholder="0.00" inputmode="decimal" tabindex="6">
-  </div>
-
-  <div class="line"></div>
-
-  <!-- total -->
-  <div class="row total">
-    <span>TOTAL</span>
-    <span>Rs <span id="total">0.00</span></span>
-  </div>
-
-  <div class="line"></div>
-
-  <!-- SIGN -->
-  <div class="row small" style="margin-top:35px;">
-    <div style="width:45%;">
-      Checked By
-      <div style="border-top:1px solid #000;margin-top:45px;"></div>
-    </div>
-    <div style="width:45%; text-align:right;">
-      Received By
-      <div style="border-top:1px solid #000;margin-top:45px;"></div>
-    </div>
-  </div>
-
-  <!-- print -->
-  <button class="print-btn" onclick="window.print()" tabindex="7">🖨 Print Slip</button>
-
+  <div class="sg"><div>Checked By</div><div style="text-align:right">Received By</div></div>
+  <button id="pbtn" class="pb" data-nav onclick="printSlip()">🖨 Print Slip</button>
 </div>
 
+<!-- History -->
+<div id="hm" class="md">
+  <div class="box">
+    <div class="hd"><b>Bills History</b><button class="x" onclick="closeHist()">✕</button></div>
+    <div class="tl">
+      <input id="hs" placeholder="Search: supplier / bill no / date" oninput="renderHist()" autocomplete="off">
+      <button class="btn" id="m_all" onclick="setMode('all')">All</button>
+      <button class="btn" id="m_today" onclick="setMode('today')">Today</button>
+      <button class="btn" id="m_month" onclick="setMode('month')">This Month</button>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Bill No</th><th>Date</th><th>Supplier</th><th class="r">Price</th><th class="r">Qty</th><th class="r">Wash</th><th class="r">Total</th><th></th></tr></thead>
+        <tbody id="hb"></tbody>
+      </table>
+    </div>
+    <div class="ft">
+      <b id="hsum"></b>
+      <div class="g">
+        <button class="btn" onclick="exportCSV()">Export CSV</button>
+        <button class="btn" onclick="backup()">Backup</button>
+        <button class="btn" onclick="document.getElementById('rf').click()">Restore</button>
+        <button class="btn red" onclick="clearAll()">Clear History</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bill preview -->
+<div id="pm" class="md">
+  <div class="box sm">
+    <div id="pv" style="overflow:auto"></div>
+    <div class="ft" style="justify-content:center">
+      <button class="btn on" onclick="printOld()">Print</button>
+      <button class="btn" onclick="editFromPv()">Edit</button>
+      <button class="btn" onclick="closePv()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="pa"></div>
+<input type="file" id="rf" accept=".json,application/json" style="display:none" onchange="restore(this)">
+
 <script>
-// ---------- auto today's date ----------
-const dateInput = document.getElementById('date');
-const today = new Date();
-const yyyy = today.getFullYear();
-const mm = String(today.getMonth() + 1).padStart(2, '0');
-const dd = String(today.getDate()).padStart(2, '0');
-dateInput.value = `${yyyy}-${mm}-${dd}`;
+var KEY = 'haqs_slips_v1';
+var db = {seq: 0, bills: []};
+var cur = null, pvId = null, mode = 'all', shown = [];
 
-// ---------- calc totals ----------
-const priceEl = document.getElementById('price');
-const qtyEl = document.getElementById('qty');
-const washToggle = document.getElementById('washToggle');
-const washCostRow = document.getElementById('washCostRow');
-const washCostEl = document.getElementById('washCost');
-const subtotalEl = document.getElementById('subtotal');
-const totalEl = document.getElementById('total');
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function r2(n){ return Math.round(n * 100) / 100; }
+function money(n){ return Number(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function num(v){ var n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+function pad(n){ return ('00000' + n).slice(-5); }
+function today(){
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
 
+/* ---------- storage ---------- */
+function load(){
+  try {
+    localStorage.setItem('_t', '1'); localStorage.removeItem('_t');
+    var s = localStorage.getItem(KEY);
+    if (s) { var d = JSON.parse(s); if (d && Array.isArray(d.bills)) db = d; }
+  } catch (e) { $('warn').style.display = 'block'; }
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch (e) { $('warn').style.display = 'block'; return false; }
+}
+function findIdx(id){
+  for (var i = 0; i < db.bills.length; i++) if (db.bills[i].id === id) return i;
+  return -1;
+}
+
+/* ---------- form ---------- */
 function calc(){
-  let p = parseFloat(priceEl.value) || 0;
-  let q = parseFloat(qtyEl.value) || 0;
-  let sub = p * q;
-  let wash = washToggle.checked ? (parseFloat(washCostEl.value) || 0) : 0;
-  let t = sub + wash;
-  subtotalEl.innerText = sub.toFixed(2);
-  totalEl.innerText = t.toFixed(2);
+  var s = r2(num($('price').value) * num($('qty').value));
+  var w = $('washOn').checked ? r2(num($('wash').value)) : 0;
+  $('sub').textContent = money(s);
+  $('tot').textContent = money(r2(s + w));
 }
-
-[priceEl, qtyEl, washCostEl].forEach(el => el.addEventListener('input', calc));
-
-washToggle.addEventListener('change', () => {
-  washCostRow.style.display = washToggle.checked ? 'block' : 'none';
-  if(!washToggle.checked){ washCostEl.value = ''; }
+function toggleWash(){
+  var on = $('washOn').checked;
+  $('washRow').style.display = on ? 'block' : 'none';
+  if (!on) $('wash').value = ''; else $('wash').focus();
   calc();
-});
-
-// ---------- keyboard navigation ----------
-// Enter / ArrowDown -> next field, ArrowUp -> previous field
-function getFocusable(){
-  return Array.from(document.querySelectorAll('[tabindex]'))
-    .filter(el => {
-      // skip hidden wash cost field if toggle is off
-      if(el.id === 'washCost' && !washToggle.checked) return false;
-      return el.offsetParent !== null || el.tagName === 'INPUT';
-    })
-    .sort((a,b) => parseInt(a.tabIndex) - parseInt(b.tabIndex));
+}
+function lbl(){
+  var e = $('billLbl');
+  if (cur !== null) { e.className = 'c s bl ok'; e.innerHTML = 'Bill No: <b>' + pad(cur) + '</b> (Saved)'; }
+  else { e.className = 'c s bl'; e.textContent = 'New Bill (Unsaved)'; }
+}
+function hasData(){ return $('sup').value.trim() || $('price').value || $('qty').value; }
+function newBill(ask){
+  if (ask !== false && cur === null && hasData() && !confirm('Current bill save nahi hua. Naya bill shuru karein?')) return;
+  cur = null;
+  $('sup').value = ''; $('price').value = ''; $('qty').value = ''; $('wash').value = '';
+  $('washOn').checked = false; $('washRow').style.display = 'none';
+  $('dt').value = today();
+  calc(); lbl(); $('sup').focus();
+}
+function loadBill(b){
+  $('sup').value = b.supplier; $('dt').value = b.date;
+  $('price').value = b.price; $('qty').value = b.qty;
+  $('washOn').checked = !!b.wash;
+  $('washRow').style.display = b.wash ? 'block' : 'none';
+  $('wash').value = b.wash ? b.washCost : '';
+  cur = b.id; calc(); lbl(); $('price').focus();
+}
+function collect(){
+  var sup = $('sup').value.trim(), d = $('dt').value, p = num($('price').value), q = num($('qty').value);
+  if (!sup) { alert('Supplier name likhein.'); $('sup').focus(); return null; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { alert('Sahi date select karein.'); $('dt').focus(); return null; }
+  if (p <= 0) { alert('Price 0 se zyada honi chahiye.'); $('price').focus(); return null; }
+  if (q <= 0) { alert('Quantity 0 se zyada honi chahiye.'); $('qty').focus(); return null; }
+  var on = $('washOn').checked, w = on ? r2(num($('wash').value)) : 0;
+  if (on && w <= 0) { alert('Bottle wash cost likhein ya checkbox hata dein.'); $('wash').focus(); return null; }
+  var s = r2(p * q);
+  return {date: d, supplier: sup, price: p, qty: q, wash: on, washCost: w, subtotal: s, total: r2(s + w)};
 }
 
-document.addEventListener('keydown', (e) => {
-  const target = e.target;
-  if(target.tagName !== 'INPUT' && target.tagName !== 'BUTTON') return;
+/* ---------- slip html (print + preview) ---------- */
+function slipHTML(b){
+  return '<div class="rc">'
+    + '<div class="c b" style="font-size:17px">' + esc(b.supplier) + '</div>'
+    + '<div class="c s"><b>HAQ’S WAREHOUSE</b></div><div class="ln"></div>'
+    + '<div class="rw s"><span>Bill No: <b>' + pad(b.id) + '</b></span><span>Date: ' + esc(b.date) + '</span></div><div class="ln"></div>'
+    + '<div class="rw"><span>Price</span><span>Rs ' + money(b.price) + '</span></div>'
+    + '<div class="rw"><span>Quantity</span><span>' + esc(b.qty) + '</span></div><div class="ln"></div>'
+    + '<div class="rw"><span>Price × Qty</span><span>Rs ' + money(b.subtotal) + '</span></div>'
+    + (b.wash ? '<div class="rw"><span>Bottle Wash Cost</span><span>Rs ' + money(b.washCost) + '</span></div>' : '')
+    + '<div class="ln"></div><div class="rw tt"><span>TOTAL</span><span>Rs ' + money(b.total) + '</span></div><div class="ln"></div>'
+    + '<div class="sg"><div>Checked By</div><div style="text-align:right">Received By</div></div></div>';
+}
+function doPrint(b){
+  $('pa').innerHTML = slipHTML(b);
+  setTimeout(function(){ window.print(); }, 80);
+}
 
-  const focusable = getFocusable();
-  const currentIndex = focusable.indexOf(target);
-  if(currentIndex === -1) return;
+/* ---------- print = auto save ---------- */
+function printSlip(){
+  var d = collect(); if (!d) return;
+  var i = cur !== null ? findIdx(cur) : -1, b;
+  if (i >= 0) { b = db.bills[i]; for (var k in d) b[k] = d[k]; }
+  else { db.seq++; b = d; b.id = db.seq; b.created = new Date().toISOString(); db.bills.push(b); cur = b.id; }
+  persist(); lbl(); doPrint(b);
+}
 
-  if(e.key === 'Enter' || e.key === 'ArrowDown'){
-    e.preventDefault();
-    const next = focusable[currentIndex + 1];
-    if(next){
-      next.focus();
-      if(next.type === 'checkbox'){ /* leave as is */ }
-      else if(next.select) next.select();
-    }
-  } else if(e.key === 'ArrowUp'){
-    e.preventDefault();
-    const prev = focusable[currentIndex - 1];
-    if(prev){
-      prev.focus();
-      if(prev.select) prev.select();
-    }
-  } else if(e.key === ' ' && target.type === 'checkbox'){
-    // let default checkbox toggle behavior work, then recalc
-    setTimeout(calc, 0);
+/* ---------- history ---------- */
+function openHist(){ $('hm').style.display = 'flex'; renderHist(); $('hs').focus(); }
+function closeHist(){ $('hm').style.display = 'none'; }
+function setMode(m){ mode = m; renderHist(); }
+function renderHist(){
+  var t = $('hs').value.trim().toLowerCase(), td = today(), mo = td.slice(0, 7);
+  ['all', 'today', 'month'].forEach(function(m){ $('m_' + m).className = 'btn' + (m === mode ? ' on' : ''); });
+  shown = db.bills.filter(function(b){
+    if (mode === 'today' && b.date !== td) return false;
+    if (mode === 'month' && b.date.indexOf(mo) !== 0) return false;
+    return !t || b.supplier.toLowerCase().indexOf(t) > -1 || pad(b.id).indexOf(t) > -1 || b.date.indexOf(t) > -1;
+  }).sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id; });
+  var h = '', sum = 0;
+  shown.forEach(function(b){
+    sum += b.total;
+    h += '<tr ondblclick="viewBill(' + b.id + ')"><td>' + pad(b.id) + '</td><td>' + esc(b.date) + '</td><td>' + esc(b.supplier)
+      + '</td><td class="r">' + money(b.price) + '</td><td class="r">' + esc(b.qty) + '</td><td class="r">' + (b.wash ? money(b.washCost) : '-')
+      + '</td><td class="r"><b>' + money(b.total) + '</b></td><td style="white-space:nowrap">'
+      + '<button class="mini" onclick="viewBill(' + b.id + ')">Open</button>'
+      + '<button class="mini" onclick="editBill(' + b.id + ')">Edit</button>'
+      + '<button class="mini red" onclick="delBill(' + b.id + ')">Delete</button></td></tr>';
+  });
+  $('hb').innerHTML = h || '<tr><td colspan="8" class="empty">Koi bill nahi mila.</td></tr>';
+  $('hsum').textContent = 'Bills: ' + shown.length + '   |   Total: Rs ' + money(r2(sum));
+}
+function viewBill(id){
+  var i = findIdx(id); if (i < 0) return;
+  pvId = id; $('pv').innerHTML = slipHTML(db.bills[i]); $('pm').style.display = 'flex';
+}
+function closePv(){ $('pm').style.display = 'none'; pvId = null; }
+function printOld(){ var i = findIdx(pvId); if (i >= 0) doPrint(db.bills[i]); }
+function editFromPv(){ var id = pvId; closePv(); editBill(id); }
+function editBill(id){
+  var i = findIdx(id); if (i < 0) return;
+  if (cur === null && hasData() && !confirm('Current bill save nahi hua. Phir bhi doosra bill kholein?')) return;
+  closeHist(); loadBill(db.bills[i]);
+}
+function delBill(id){
+  if (!confirm('Bill ' + pad(id) + ' delete karna hai?')) return;
+  var i = findIdx(id); if (i < 0) return;
+  db.bills.splice(i, 1); persist();
+  if (cur === id) { cur = null; lbl(); }
+  renderHist();
+}
+function clearAll(){
+  if (!db.bills.length) { alert('History pehle se khali hai.'); return; }
+  if (!confirm('Total ' + db.bills.length + ' bills hain. Saari history delete karni hai?\n(Pehle Backup ya Export CSV le lein.)')) return;
+  if (!confirm('Akhri confirmation: yeh action wapas nahi ho sakta. Sab bills delete karein?')) return;
+  db.bills = []; persist(); cur = null; lbl(); renderHist();
+}
+
+/* ---------- export / backup ---------- */
+function dl(name, text, type){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 500);
+}
+function exportCSV(){
+  if (!shown.length) { alert('Export ke liye koi bill nahi.'); return; }
+  var q = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+  var rows = [['Bill No', 'Date', 'Supplier', 'Price', 'Qty', 'Subtotal', 'Bottle Wash Cost', 'Total'].map(q).join(',')];
+  shown.forEach(function(b){
+    rows.push([pad(b.id), b.date, b.supplier, b.price, b.qty, b.subtotal, b.wash ? b.washCost : 0, b.total].map(q).join(','));
+  });
+  dl('bills_' + today() + '.csv', '\ufeff' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function backup(){ dl('haqs_slips_backup_' + today() + '.json', JSON.stringify(db), 'application/json'); }
+function restore(inp){
+  var f = inp.files[0]; inp.value = ''; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var d = JSON.parse(r.result), mx = 0;
+      if (!d || !Array.isArray(d.bills)) throw 1;
+      d.bills.forEach(function(b){
+        if (typeof b.id !== 'number' || typeof b.total !== 'number' || !b.supplier || !b.date) throw 1;
+        if (b.id > mx) mx = b.id;
+      });
+      if (!confirm(d.bills.length + ' bills restore karne hain? Maujooda history replace ho jayegi.')) return;
+      db = {seq: Math.max(d.seq || 0, mx, db.seq), bills: d.bills};
+      persist(); cur = null; lbl(); renderHist();
+    } catch (e) { alert('Yeh sahi backup file nahi hai.'); }
+  };
+  r.readAsText(f);
+}
+
+/* ---------- keyboard ---------- */
+function navList(){
+  var l = [$('sup'), $('dt'), $('price'), $('qty'), $('washOn')];
+  if ($('washOn').checked) l.push($('wash'));
+  l.push($('pbtn'));
+  return l;
+}
+document.addEventListener('keydown', function(e){
+  var k = e.key, t = e.target;
+  if (k === 'Escape') {
+    if ($('pm').style.display === 'flex') closePv(); else if ($('hm').style.display === 'flex') closeHist();
+    return;
   }
+  if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 'P')) {
+    e.preventDefault();
+    if ($('hm').style.display !== 'flex' && $('pm').style.display !== 'flex') printSlip();
+    return;
+  }
+  if (!t.hasAttribute || !t.hasAttribute('data-nav')) return;
+  if (t.id === 'pbtn' && k === 'Enter') return;           /* Enter on button = print */
+  var dir = 0;
+  if (k === 'Enter') dir = 1;
+  else if ((k === 'ArrowDown' || k === 'ArrowUp') && t.type !== 'date') dir = k === 'ArrowDown' ? 1 : -1;
+  if (!dir) return;
+  e.preventDefault();
+  var l = navList(), i = l.indexOf(t), n = l[i + dir];
+  if (n) { n.focus(); if (n.select && n.type !== 'checkbox' && n.type !== 'date') n.select(); }
 });
+window.onbeforeunload = function(e){
+  if (cur === null && hasData()) { e.preventDefault(); e.returnValue = ''; return ''; }
+};
 
-// initial calc
-calc();
+/* ---------- init ---------- */
+load();
+$('dt').value = today();
+calc(); lbl();
+$('sup').focus();
 </script>
-
 </body>
 </html>
